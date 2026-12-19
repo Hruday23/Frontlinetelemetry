@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.mp4
+*.jpg
+*.png
+!Template.png
+!ReelTemplate.png
+__pycache__/
+*.pyc

@@ -1,0 +1,20 @@
+{
+  "name": "frontlinetelemetry-bot",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Automated Instagram World News & War/Conflict Posts and Reels bot",
+  "scripts": {
+    "start": "node index.js",
+    "post:world": "node index.js --niche=world --mode=post",
+    "post:war": "node index.js --niche=war --mode=post",
+    "reel:world": "node index.js --niche=world --mode=reel",
+    "reel:war": "node index.js --niche=war --mode=reel"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "cloudinary": "^2.5.1",
+    "dotenv": "^16.4.5",
+    "playwright": "^1.48.0",
+    "rss-parser": "^3.13.0"
+  }
+}
