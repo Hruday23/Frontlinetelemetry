@@ -7,7 +7,7 @@ import Parser from 'rss-parser';
 import { GoogleGenAI, Type } from '@google/genai';
 import { chromium } from 'playwright';
 import { v2 as cloudinary } from 'cloudinary';
-import { buildReelWithOutro } from './reel_builder.js';
+import { buildReelWithTemplate } from './reel_builder.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1842,3 +1842,4 @@ if (args.includes('--loop')) {
 } else {
   process.exit(0);
 }
+
