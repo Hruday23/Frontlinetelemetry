@@ -1,4 +1,4 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'node:child_process';
@@ -138,7 +138,7 @@ async function generateGeminiContentWithFallback(params) {
   const availableModels = GEMINI_MODELS.filter((m) => !exhaustedDailyModels.has(m));
   if (availableModels.length === 0) {
     if (backupApiKey && activeApiKey !== backupApiKey) {
-      console.warn('Primary Gemini key daily quota exhausted â€” switching to backup API key.');
+      console.warn('Primary Gemini key daily quota exhausted Ã¢â‚¬â€ switching to backup API key.');
       activeApiKey = backupApiKey;
       ai = new GoogleGenAI({ apiKey: activeApiKey });
       exhaustedDailyModels.clear();
@@ -179,7 +179,7 @@ async function generateGeminiContentWithFallback(params) {
 
   if (exhaustedDailyModels.size >= GEMINI_MODELS.length) {
     if (backupApiKey && activeApiKey !== backupApiKey) {
-      console.warn('Primary Gemini key daily quota exhausted â€” switching to backup API key.');
+      console.warn('Primary Gemini key daily quota exhausted Ã¢â‚¬â€ switching to backup API key.');
       activeApiKey = backupApiKey;
       ai = new GoogleGenAI({ apiKey: activeApiKey });
       exhaustedDailyModels.clear();
@@ -802,14 +802,14 @@ Article Title: ${title}
 Details: ${snippet}`,
       config: {
         systemInstruction:
-          'You run an authoritative World News, Geopolitics & War/Conflict intelligence Instagram page (@frontlinetelemetry). Maintain an objective, serious journalistic toneâ€”never sensationalize casualties or celebrations of war. Return strict JSON with: ' +
+          'You run an authoritative World News, Geopolitics & War/Conflict intelligence Instagram page (@frontlinetelemetry). Maintain an objective, serious journalistic toneÃ¢â‚¬â€never sensationalize casualties or celebrations of war. Return strict JSON with: ' +
           '1) cardHeadline: bold punchy factual headline (max 9 words, no emojis), ' +
           '2) cardSummary: clear 2-3 sentence factual summary (24 to 30 words) for the graphic card, ' +
           '3) imageKeyword: exact primary world leader, military asset, organization, or city/country + 1 concrete context word, ' +
           '4) caption: objective 2-sentence Instagram caption ending with a thoughtful, respectful comment question, followed by 4 relevant hashtags (#worldnews, #geopolitics, #conflictupdate, etc.) plus #frontlinetelemetry, ' +
           '5) storyMood: one of ["tragic_somber", "serious_investigative", "dramatic_tense", "tech_futuristic", "hype_celebratory"], ' +
           '6) isSensitiveOrTragic: true if the story involves war, airstrikes, casualties, deaths, mourning, terror attacks, or disasters; otherwise false, ' +
-          '7) audioSearchQueries: an ordered list of 4 specific real-world instrumental or soundtrack titles tailored to the exact tone of the storyâ€”if isSensitiveOrTragic is true, ONLY somber/emotional instrumentals (e.g. "Sad Emotional Piano", "Interstellar Hans Zimmer", "Sad Violin Instrumental", "Time Hans Zimmer"), never upbeat/party music, ' +
+          '7) audioSearchQueries: an ordered list of 4 specific real-world instrumental or soundtrack titles tailored to the exact tone of the storyÃ¢â‚¬â€if isSensitiveOrTragic is true, ONLY somber/emotional instrumentals (e.g. "Sad Emotional Piano", "Interstellar Hans Zimmer", "Sad Violin Instrumental", "Time Hans Zimmer"), never upbeat/party music, ' +
           '8) tagEntities: up to 4 exact real-world names of international bodies, defense ministries, or world leaders directly featured in the story (e.g. "United Nations", "NATO", "IAEA"), or [] if none apply, and ' +
           '9) locationQuery: primary country, capital, or conflict region name for Instagram location tagging (e.g. "Kyiv", "Brussels", "New Delhi", "Geneva"), or "" if none applies.',
         responseMimeType: 'application/json',
@@ -859,7 +859,7 @@ Details: ${snippet}`,
     return data;
   } catch (err) {
     if (err instanceof DailyQuotaExhaustedError) {
-      console.warn('Gemini daily quota exhausted â€” using fallback copy generator so Reel/Post still publishes.');
+      console.warn('Gemini daily quota exhausted Ã¢â‚¬â€ using fallback copy generator so Reel/Post still publishes.');
       return buildFallbackNewsCopy(title, snippet, niche);
     }
     throw err;
@@ -1069,7 +1069,7 @@ async function fetchInstagramAudioForStory({ isSadNews = false, audioSearchQueri
         console.warn(`ig_audio search error for "${trackQuery}": ${err.message}`);
       }
     }
-    console.log(`Track #${i + 1} ("${trackQuery}") not available in IG Audio API â€” checking next...`);
+    console.log(`Track #${i + 1} ("${trackQuery}") not available in IG Audio API Ã¢â‚¬â€ checking next...`);
   }
 
   if (lastApiError && /permission|not supported|Invalid OAuth|Unknown path/i.test(lastApiError)) {
@@ -1658,7 +1658,7 @@ async function checkAndPostNews() {
 
       for (const item of latestItems) {
         if (storiesEvaluated >= MAX_STORIES_PER_RUN) {
-          console.log(`Reached ${MAX_STORIES_PER_RUN} candidate checks for [${activeNiche}] â€” stopping early to conserve Gemini quota.`);
+          console.log(`Reached ${MAX_STORIES_PER_RUN} candidate checks for [${activeNiche}] Ã¢â‚¬â€ stopping early to conserve Gemini quota.`);
           break;
         }
         if (!item.link || state.links.includes(item.link)) continue;
@@ -1699,7 +1699,7 @@ async function checkAndPostNews() {
             let isFromStaticImage = false;
             let rawVideoPath = await searchAndDownloadVideo(browser, copy.imageKeyword, copy.cardHeadline);
             if (!rawVideoPath) {
-              console.log(`No title-verified video clip for "${copy.imageKeyword}" â€” falling back to animated photo.`);
+              console.log(`No title-verified video clip for "${copy.imageKeyword}" Ã¢â‚¬â€ falling back to animated photo.`);
               const fallbackImg =
                 (await fetchEditorialImageFromArticle(browser, item.link, copy.cardHeadline, copy.imageKeyword)) ||
                 (await searchImageViaPlaywright(browser, copy.imageKeyword, copy.cardHeadline));
@@ -1709,7 +1709,7 @@ async function checkAndPostNews() {
               }
             }
             if (!rawVideoPath) {
-              console.log(`No usable video or verified photo for "${copy.imageKeyword}" â€” skipping.`);
+              console.log(`No usable video or verified photo for "${copy.imageKeyword}" Ã¢â‚¬â€ skipping.`);
               continue;
             }
 
@@ -1732,7 +1732,7 @@ async function checkAndPostNews() {
               if (!selectedAudio) {
                 if (fs.existsSync(rawVideoPath)) fs.unlinkSync(rawVideoPath);
                 const reasonLabel = isSadNews ? 'sad Instagram audio' : 'Gemini-selected Instagram audio';
-                throw new Error(`No ${reasonLabel} returned from ig_audio API â€” skipping Reel (strictly no royalty-free or silent fallback).`);
+                throw new Error(`No ${reasonLabel} returned from ig_audio API Ã¢â‚¬â€ skipping Reel (strictly no royalty-free or silent fallback).`);
               }
             }
 
@@ -1778,7 +1778,7 @@ async function checkAndPostNews() {
               (await searchImageViaPlaywright(browser, copy.imageKeyword, copy.cardHeadline));
 
             if (!articleImageBase64) {
-              console.log(`No vision-verified photo for "${copy.imageKeyword}" â€” skipping.`);
+              console.log(`No vision-verified photo for "${copy.imageKeyword}" Ã¢â‚¬â€ skipping.`);
               continue;
             }
             console.log(`Vision-verified photo attached (${copy.imageKeyword}).`);
@@ -1842,4 +1842,5 @@ if (args.includes('--loop')) {
 } else {
   process.exit(0);
 }
+
 
