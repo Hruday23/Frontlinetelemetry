@@ -1245,10 +1245,10 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
             for (let x = 0; x < 1080; x++) {
               const i = (y * 1080 + x) * 4;
               const r = d[i], g = d[i + 1], b = d[i + 2];
-              const isRedLogo = y < 280 && x < 280 && r > 140 && g < 90 && b < 90;
+              const isLogo = y < 280 && x < 280 && d[i + 3] > 20;
               const isBottomLinks = y > 1215;
 
-              if (!isRedLogo && !isBottomLinks) {
+              if (!isLogo && !isBottomLinks) {
                 d[i + 3] = 0;
               }
             }
@@ -1298,7 +1298,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
         }
         .content-box {
           position: absolute;
-          bottom: 200px;
+          bottom: 175px;
           left: 56px;
           right: 56px;
           text-align: center;
@@ -1308,7 +1308,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           align-items: center;
         }
         .headline {
-          font-size: 54px;
+          font-size: 50px;
           font-weight: 900;
           line-height: 1.14;
           color: #e21b1b;
@@ -1317,7 +1317,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           text-shadow: 0 3px 18px rgba(0, 0, 0, 0.95);
         }
         .summary {
-          font-size: 29px;
+          font-size: 27px;
           font-weight: 600;
           line-height: 1.38;
           color: #ffffff;
@@ -1842,6 +1842,7 @@ if (args.includes('--loop')) {
 } else {
   process.exit(0);
 }
+
 
 
 
