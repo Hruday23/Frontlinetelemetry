@@ -1,4 +1,4 @@
-﻿import 'dotenv/config';
+import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'node:child_process';
@@ -1636,7 +1636,7 @@ async function checkAndPostNews() {
   const browser = await chromium.launch();
   let postedThisRun = false;
   let storiesEvaluated = 0;
-  const MAX_STORIES_PER_RUN = 5;
+  const MAX_STORIES_PER_RUN = 10;
 
   try {
     for (let fIdx = 0; fIdx < orderedFeeds.length; fIdx++) {
