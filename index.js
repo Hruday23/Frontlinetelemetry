@@ -1174,6 +1174,21 @@ async function renderTransparentReelGraphicsPng(
           max-width: 890px;
           text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
         }
+        .card-footer {
+          position: absolute;
+          bottom: 46px;
+          left: 56px;
+          right: 56px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 24px;
+          font-weight: 700;
+          color: #ffffff;
+          letter-spacing: 0.4px;
+          z-index: 6;
+          text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
       </style>
     </head>
     <body>
@@ -1182,6 +1197,10 @@ async function renderTransparentReelGraphicsPng(
       <div class="content-box" id="contentBox">
         <div class="headline" id="headlineText"></div>
         <div class="summary" id="summaryText"></div>
+      </div>
+      <div class="card-footer">
+        <span>Swipe This Page &rsaquo;</span>
+        <span>@frontlinetelemetry</span>
       </div>
     </body>
     </html>`;
@@ -1246,7 +1265,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
               const i = (y * 1080 + x) * 4;
               const r = d[i], g = d[i + 1], b = d[i + 2];
               const isLogo = y < 280 && x < 280 && r < 110 && g < 110 && b < 110;
-              const isBottomLinks = y > 1180 && r > 170 && g > 170 && b > 170;
+              const isBottomLinks = false;
 
               if (!isLogo && !isBottomLinks) {
                 d[i + 3] = 0;
@@ -1298,7 +1317,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
         }
         .content-box {
           position: absolute;
-          bottom: 205px;
+          bottom: 160px;
           left: 56px;
           right: 56px;
           text-align: center;
@@ -1324,6 +1343,21 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           max-width: 960px;
           text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
+        .card-footer {
+          position: absolute;
+          bottom: 46px;
+          left: 56px;
+          right: 56px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 24px;
+          font-weight: 700;
+          color: #ffffff;
+          letter-spacing: 0.4px;
+          z-index: 6;
+          text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
       </style>
     </head>
     <body>
@@ -1333,6 +1367,10 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
       <div class="content-box" id="contentBox">
         <div class="headline" id="headlineText"></div>
         <div class="summary" id="summaryText"></div>
+      </div>
+      <div class="card-footer">
+        <span>Swipe This Page &rsaquo;</span>
+        <span>@frontlinetelemetry</span>
       </div>
     </body>
     </html>`;
@@ -1842,6 +1880,7 @@ if (args.includes('--loop')) {
 } else {
   process.exit(0);
 }
+
 
 
 
