@@ -1298,7 +1298,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
         }
         .content-box {
           position: absolute;
-          bottom: 125px;
+          bottom: 200px;
           left: 56px;
           right: 56px;
           text-align: center;
@@ -1842,5 +1842,6 @@ if (args.includes('--loop')) {
 } else {
   process.exit(0);
 }
+
 
 
