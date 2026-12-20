@@ -1174,33 +1174,25 @@ async function renderTransparentReelGraphicsPng(
           max-width: 890px;
           text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
         }
-        .card-footer {
+        .corner-logo {
           position: absolute;
-          bottom: 46px;
-          left: 56px;
-          right: 56px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          font-size: 24px;
-          font-weight: 700;
-          color: #ffffff;
-          letter-spacing: 0.4px;
+          top: 38px;
+          left: 44px;
+          width: 120px;
+          height: 120px;
+          object-fit: contain;
           z-index: 6;
-          text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+          filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.75));
         }
       </style>
     </head>
     <body>
       <div class="dynamic-gradient" id="grad"></div>
       <img class="template-elements" src="${logoOnlyDataUrl}" />
+            <img class="corner-logo" src="${logoBase64}" style="display:${logoBase64 ? 'block' : 'none'}" />
       <div class="content-box" id="contentBox">
         <div class="headline" id="headlineText"></div>
         <div class="summary" id="summaryText"></div>
-      </div>
-      <div class="card-footer">
-        <span>Swipe This Page &rsaquo;</span>
-        <span>@frontlinetelemetry</span>
       </div>
     </body>
     </html>`;
@@ -1242,6 +1234,10 @@ async function renderTransparentReelGraphicsPng(
 }
 
 async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImageBase64 }, outputPath) {
+    const logoPath = path.join(__dirname, 'logo.png');
+  const logoBase64 = fs.existsSync(logoPath)
+    ? `data:image/png;base64,${fs.readFileSync(logoPath).toString('base64')}`
+    : '';
   const templatePath = findTemplateFile();
   const mime = templatePath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
   const rawTemplateBase64 = `data:${mime};base64,${fs.readFileSync(templatePath).toString('base64')}`;
@@ -1264,8 +1260,8 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
             for (let x = 0; x < 1080; x++) {
               const i = (y * 1080 + x) * 4;
               const r = d[i], g = d[i + 1], b = d[i + 2];
-              const isLogo = y < 280 && x < 280 && r < 110 && g < 110 && b < 110;
-              const isBottomLinks = false;
+              const isLogo = false;
+              const isBottomLinks = y > 1200;
 
               if (!isLogo && !isBottomLinks) {
                 d[i + 3] = 0;
@@ -1317,7 +1313,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
         }
         .content-box {
           position: absolute;
-          bottom: 160px;
+          bottom: 165px;
           left: 56px;
           right: 56px;
           text-align: center;
@@ -1343,20 +1339,15 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           max-width: 960px;
           text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
-        .card-footer {
+        .corner-logo {
           position: absolute;
-          bottom: 46px;
-          left: 56px;
-          right: 56px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          font-size: 24px;
-          font-weight: 700;
-          color: #ffffff;
-          letter-spacing: 0.4px;
+          top: 38px;
+          left: 44px;
+          width: 120px;
+          height: 120px;
+          object-fit: contain;
           z-index: 6;
-          text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+          filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.75));
         }
       </style>
     </head>
@@ -1364,13 +1355,10 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
       <img class="news-photo" src="${articleImageBase64}" />
       <div class="dynamic-gradient" id="grad"></div>
       <img class="template-elements" src="${logoAndFooterOverlay}" />
+            <img class="corner-logo" src="${logoBase64}" style="display:${logoBase64 ? 'block' : 'none'}" />
       <div class="content-box" id="contentBox">
         <div class="headline" id="headlineText"></div>
         <div class="summary" id="summaryText"></div>
-      </div>
-      <div class="card-footer">
-        <span>Swipe This Page &rsaquo;</span>
-        <span>@frontlinetelemetry</span>
       </div>
     </body>
     </html>`;
@@ -1880,6 +1868,7 @@ if (args.includes('--loop')) {
 } else {
   process.exit(0);
 }
+
 
 
 
