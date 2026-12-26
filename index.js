@@ -1233,37 +1233,17 @@ async function renderTransparentReelGraphicsPng(
   }
 }
 
-
-async function fetchTrendingAudioFallback(igUserId, accessToken) {
-  const tryTypes = ['music', 'original_sound'];
-  for (const audioType of tryTypes) {
-    try {
-      const url = `https://graph.facebook.com/v22.0/ig_audio?audio_type=${audioType}&user_id=${igUserId}&access_token=${encodeURIComponent(accessToken)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data && Array.isArray(data.audio) && data.audio.length > 0) {
-        const pick = data.audio[0];
-        console.log(`Selected trending ${audioType}: ${pick.title || pick.audio_id} (${pick.audio_id})`);
-        return pick;
-      }
-    } catch (e) {
-      console.warn(`Trending ${audioType} lookup skipped: ${e.message}`);
-    }
-  }
-  return null;
-}
-
 function buildTrendingHashtags(rawTags, niche = 'world') {
   const defaults = niche === 'war'
-    ? ['#frontlinetelemetry', '#warnews', '#breakingnews', '#worldnews', '#geopolitics', '#defense', '#militarynews', '#globalconflict', '#internationalsecurity', '#liveupdates']
-    : ['#frontlinetelemetry', '#worldnews', '#breakingnews', '#geopolitics', '#globalnews', '#internationalnews', '#latestnews', '#currentaffairs', '#newsupdate', '#trendingnews'];
+    ? ['#warnews', '#breakingnews', '#worldnews', '#geopolitics', '#defense', '#militarynews', '#globalconflict', '#internationalsecurity', '#liveupdates']
+    : ['#worldnews', '#breakingnews', '#geopolitics', '#globalnews', '#internationalnews', '#latestnews', '#currentaffairs', '#newsupdate', '#trendingnews'];
   const parsed = Array.isArray(rawTags)
     ? rawTags
-    : String(rawTags || '').split(/[s,]+/).filter(Boolean);
+    : String(rawTags || '').split(/[\s,]+/).filter(Boolean);
   const cleaned = [...parsed, ...defaults]
     .map((t) => '#' + t.replace(/^#+/, '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase())
-    .filter((t) => t.length > 2);
-  return [...new Set(cleaned)].slice(0, 28).join(' ');
+    .filter((t) => t.length > 2 && t !== '#frontlinetelemetry');
+  return ['#frontlinetelemetry', ...new Set(cleaned)].slice(0, 28).join(' ');
 }
 
 async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImageBase64 }, outputPath) {
@@ -1791,7 +1771,7 @@ async function checkAndPostNews() {
           });
 
           const locationId = await resolveInstagramLocationId(copy.locationQuery);
-          const finalCaption = appendMentionsToCaption(copy.caption, verifiedHandles);
+          const finalCaption = (appendMentionsToCaption(copy.caption, verifiedHandles)).includes('#frontlinetelemetry') ? (appendMentionsToCaption(copy.caption, verifiedHandles)) : `${appendMentionsToCaption(copy.caption, verifiedHandles)}\n\n#frontlinetelemetry`;
           if (verifiedHandles.length > 0) {
             console.log(`Verified IG tags/mentions: ${verifiedHandles.map((h) => '@' + h).join(', ')}`);
           } else {
