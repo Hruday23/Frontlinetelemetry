@@ -1234,17 +1234,21 @@ async function renderTransparentReelGraphicsPng(
 }
 
 async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImageBase64 }, outputPath) {
-    const logoPath = path.join(__dirname, 'logo.png');
+  const templatePath = findTemplateFile();
+  const tplMime = templatePath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+  const rawTemplateBase64 = `data:${tplMime};base64,${fs.readFileSync(templatePath).toString('base64')}`;
+
+  // Load standalone logo.png directly from project root
+  const logoPath = path.join(__dirname, 'logo.png');
   const logoBase64 = fs.existsSync(logoPath)
     ? `data:image/png;base64,${fs.readFileSync(logoPath).toString('base64')}`
     : '';
-  const templatePath = findTemplateFile();
-  const mime = templatePath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
-  const rawTemplateBase64 = `data:${mime};base64,${fs.readFileSync(templatePath).toString('base64')}`;
 
   const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
   try {
-    const logoAndFooterOverlay = await page.evaluate(async (src) => {
+    // Extract ONLY the untouched bottom footer band (y > 1190) from Template.png
+    // so whatever text/design is on Template.png is preserved pixel-for-pixel.
+    const templateFooterOnly = await page.evaluate(async (src) => {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -1259,11 +1263,8 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           for (let y = 0; y < 1350; y++) {
             for (let x = 0; x < 1080; x++) {
               const i = (y * 1080 + x) * 4;
-              const r = d[i], g = d[i + 1], b = d[i + 2];
-              const isLogo = false;
-              const isBottomLinks = y > 1200;
-
-              if (!isLogo && !isBottomLinks) {
+              // Keep everything below y=1190 completely untouched; make upper area transparent
+              if (y <= 1190) {
                 d[i + 3] = 0;
               }
             }
@@ -1289,6 +1290,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           color: #ffffff;
           overflow: hidden;
         }
+        /* Layer 1: News photo */
         .news-photo {
           position: absolute;
           inset: 0;
@@ -1298,26 +1300,29 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           object-position: center 20%;
           z-index: 1;
         }
+        /* Layer 2: Dynamic dark gradient for text readability */
         .dynamic-gradient {
           position: absolute;
           inset: 0;
           z-index: 2;
         }
-        .template-elements {
+        /* Layer 3: Untouched Template.png bottom footer band */
+        .template-footer {
           position: absolute;
           inset: 0;
           width: 1080px;
           height: 1350px;
-          z-index: 5;
+          z-index: 4;
           pointer-events: none;
         }
+        /* Layer 4: Headline & summary placed safely above Template.png footer */
         .content-box {
           position: absolute;
-          bottom: 165px;
+          bottom: 175px;
           left: 56px;
           right: 56px;
           text-align: center;
-          z-index: 4;
+          z-index: 5;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -1328,38 +1333,40 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           line-height: 1.14;
           color: #e21b1b;
           text-transform: uppercase;
-          margin-bottom: 16px;
+          margin-bottom: 14px;
           text-shadow: 0 3px 18px rgba(0, 0, 0, 0.95);
         }
         .summary {
           font-size: 27px;
           font-weight: 600;
-          line-height: 1.38;
+          line-height: 1.36;
           color: #ffffff;
           max-width: 960px;
           text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
+        /* Layer 5: Standalone logo.png pinned to top-left corner AFTER all other layers */
         .corner-logo {
           position: absolute;
-          top: 38px;
-          left: 44px;
-          width: 120px;
-          height: 120px;
+          top: 36px;
+          left: 42px;
+          width: 130px;
+          height: 130px;
           object-fit: contain;
           z-index: 6;
-          filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.75));
+          pointer-events: none;
+          filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.8));
         }
       </style>
     </head>
     <body>
       <img class="news-photo" src="${articleImageBase64}" />
       <div class="dynamic-gradient" id="grad"></div>
-      <img class="template-elements" src="${logoAndFooterOverlay}" />
-            <img class="corner-logo" src="${logoBase64}" style="display:${logoBase64 ? 'block' : 'none'}" />
+      <img class="template-footer" src="${templateFooterOnly}" />
       <div class="content-box" id="contentBox">
         <div class="headline" id="headlineText"></div>
         <div class="summary" id="summaryText"></div>
       </div>
+      ${logoBase64 ? `<img class="corner-logo" src="${logoBase64}" />` : ''}
     </body>
     </html>`;
 
