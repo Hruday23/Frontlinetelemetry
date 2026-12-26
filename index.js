@@ -1240,15 +1240,15 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
 
   // Load standalone logo.png directly from project root
   const logoPath = path.join(__dirname, 'logo.png');
-  const logoBase64 = fs.existsSync(logoPath)
+  const rawLogoBase64 = fs.existsSync(logoPath)
     ? `data:image/png;base64,${fs.readFileSync(logoPath).toString('base64')}`
     : '';
 
   const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
   try {
-    // Extract ONLY the untouched bottom footer band (y > 1190) from Template.png
-    // so whatever text/design is on Template.png is preserved pixel-for-pixel.
-    const templateFooterOnly = await page.evaluate(async (src) => {
+    // 1) Extract ONLY the white footer text (y > 1190) from Template.png with a transparent background
+    //    so it blends seamlessly into the pure black gradient (no dark-gray horizontal bar seam).
+    const templateFooterTextOnly = await page.evaluate(async (src) => {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -1263,9 +1263,17 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           for (let y = 0; y < 1350; y++) {
             for (let x = 0; x < 1080; x++) {
               const i = (y * 1080 + x) * 4;
-              // Keep everything below y=1190 completely untouched; make upper area transparent
               if (y <= 1190) {
                 d[i + 3] = 0;
+                continue;
+              }
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              // Fade out the dark-gray background completely while preserving anti-aliased white text
+              if (lum < 90) {
+                d[i + 3] = 0;
+              } else if (lum < 210) {
+                d[i + 3] = Math.round(((lum - 90) / 120) * 255);
               }
             }
           }
@@ -1275,6 +1283,36 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
         img.src = src;
       });
     }, rawTemplateBase64);
+
+    // 2) Strip any white background box from logo.png automatically
+    const cleanLogoBase64 = rawLogoBase64
+      ? await page.evaluate(async (src) => {
+          return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth;
+              canvas.height = img.naturalHeight;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0);
+              const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const d = frame.data;
+              for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                // Remove near-white background pixels while keeping dark/colored logo ink smooth
+                if (r > 235 && g > 235 && b > 235) {
+                  d[i + 3] = 0;
+                } else if (r > 200 && g > 200 && b > 200) {
+                  d[i + 3] = Math.round(((235 - Math.min(r, g, b)) / 35) * 255);
+                }
+              }
+              ctx.putImageData(frame, 0, 0);
+              resolve(canvas.toDataURL('image/png'));
+            };
+            img.src = src;
+          });
+        }, rawLogoBase64)
+      : '';
 
     const html = `
     <!DOCTYPE html>
@@ -1300,13 +1338,13 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           object-position: center 20%;
           z-index: 1;
         }
-        /* Layer 2: Dynamic dark gradient for text readability */
+        /* Layer 2: Smooth gradient fading into pure black all the way to the bottom */
         .dynamic-gradient {
           position: absolute;
           inset: 0;
           z-index: 2;
         }
-        /* Layer 3: Untouched Template.png bottom footer band */
+        /* Layer 3: Untouched Template.png footer text ONLY (background stripped for seamless blend) */
         .template-footer {
           position: absolute;
           inset: 0;
@@ -1315,10 +1353,10 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           z-index: 4;
           pointer-events: none;
         }
-        /* Layer 4: Headline & summary placed safely above Template.png footer */
+        /* Layer 4: Headline & summary placed cleanly above the footer */
         .content-box {
           position: absolute;
-          bottom: 175px;
+          bottom: 165px;
           left: 56px;
           right: 56px;
           text-align: center;
@@ -1344,7 +1382,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           max-width: 960px;
           text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
-        /* Layer 5: Standalone logo.png pinned to top-left corner AFTER all other layers */
+        /* Layer 5: Standalone logo.png pinned top-left AFTER all other layers (white bg removed) */
         .corner-logo {
           position: absolute;
           top: 36px;
@@ -1354,19 +1392,19 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           object-fit: contain;
           z-index: 6;
           pointer-events: none;
-          filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.8));
+          filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.75));
         }
       </style>
     </head>
     <body>
       <img class="news-photo" src="${articleImageBase64}" />
       <div class="dynamic-gradient" id="grad"></div>
-      <img class="template-footer" src="${templateFooterOnly}" />
+      <img class="template-footer" src="${templateFooterTextOnly}" />
       <div class="content-box" id="contentBox">
         <div class="headline" id="headlineText"></div>
         <div class="summary" id="summaryText"></div>
       </div>
-      ${logoBase64 ? `<img class="corner-logo" src="${logoBase64}" />` : ''}
+      ${cleanLogoBase64 ? `<img class="corner-logo" src="${cleanLogoBase64}" />` : ''}
     </body>
     </html>`;
 
