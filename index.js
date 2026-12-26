@@ -806,7 +806,7 @@ Details: ${snippet}`,
           '1) cardHeadline: bold punchy factual headline (max 9 words, no emojis), ' +
           '2) cardSummary: clear 2-3 sentence factual summary (24 to 30 words) for the graphic card, ' +
           '3) imageKeyword: exact primary world leader, military asset, organization, or city/country + 1 concrete context word, ' +
-          '4) caption: objective 2-sentence Instagram caption ending with a thoughtful, respectful comment question, followed by 4 relevant hashtags (#worldnews, #geopolitics, #conflictupdate, etc.) plus #frontlinetelemetry, ' +
+          '4) caption: objective 2-sentence Instagram caption ending with a thoughtful, respectful comment question, followed by 4 relevant hashtags: 15 to 25 high-reach, trending hashtags directly tied to this exact news story (countries, leaders, agencies, conflict/topic, breaking news terms, plus #frontlinetelemetry #worldnews #geopolitics #breakingnews)) plus #frontlinetelemetry, ' +
           '5) storyMood: one of ["tragic_somber", "serious_investigative", "dramatic_tense", "tech_futuristic", "hype_celebratory"], ' +
           '6) isSensitiveOrTragic: true if the story involves war, airstrikes, casualties, deaths, mourning, terror attacks, or disasters; otherwise false, ' +
           '7) audioSearchQueries: an ordered list of 4 specific real-world instrumental or soundtrack titles tailored to the exact tone of the storyÃ¢â‚¬â€if isSensitiveOrTragic is true, ONLY somber/emotional instrumentals (e.g. "Sad Emotional Piano", "Interstellar Hans Zimmer", "Sad Violin Instrumental", "Time Hans Zimmer"), never upbeat/party music, ' +
@@ -1231,6 +1231,39 @@ async function renderTransparentReelGraphicsPng(
   } finally {
     await page.close();
   }
+}
+
+
+async function fetchTrendingAudioFallback(igUserId, accessToken) {
+  const tryTypes = ['music', 'original_sound'];
+  for (const audioType of tryTypes) {
+    try {
+      const url = `https://graph.facebook.com/v22.0/ig_audio?audio_type=${audioType}&user_id=${igUserId}&access_token=${encodeURIComponent(accessToken)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && Array.isArray(data.audio) && data.audio.length > 0) {
+        const pick = data.audio[0];
+        console.log(`Selected trending ${audioType}: ${pick.title || pick.audio_id} (${pick.audio_id})`);
+        return pick;
+      }
+    } catch (e) {
+      console.warn(`Trending ${audioType} lookup skipped: ${e.message}`);
+    }
+  }
+  return null;
+}
+
+function buildTrendingHashtags(rawTags, niche = 'world') {
+  const defaults = niche === 'war'
+    ? ['#frontlinetelemetry', '#warnews', '#breakingnews', '#worldnews', '#geopolitics', '#defense', '#militarynews', '#globalconflict', '#internationalsecurity', '#liveupdates']
+    : ['#frontlinetelemetry', '#worldnews', '#breakingnews', '#geopolitics', '#globalnews', '#internationalnews', '#latestnews', '#currentaffairs', '#newsupdate', '#trendingnews'];
+  const parsed = Array.isArray(rawTags)
+    ? rawTags
+    : String(rawTags || '').split(/[s,]+/).filter(Boolean);
+  const cleaned = [...parsed, ...defaults]
+    .map((t) => '#' + t.replace(/^#+/, '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase())
+    .filter((t) => t.length > 2);
+  return [...new Set(cleaned)].slice(0, 28).join(' ');
 }
 
 async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImageBase64 }, outputPath) {
