@@ -1854,6 +1854,10 @@ async function checkAndPostNews() {
             console.warn(`Stopping [${activeNiche}] (reel) immediately: Instagram Audio API unavailable (${err.message})`);
             return;
           }
+          if (String(err.message || '').includes('Session has expired') || String(err.message || '').includes('"code":190')) {
+            console.error('FATAL: Meta IG_ACCESS_TOKEN expired (code 190). Stopping run immediately to save Gemini quota.');
+            process.exit(1);
+          }
           console.error('Error processing item:', err.message);
         }
       }
