@@ -1161,7 +1161,7 @@ async function renderTransparentReelGraphicsPng(
           font-size: 46px;
           font-weight: 900;
           line-height: 1.13;
-          color: #e21b1b;
+          color: #f59e0b;
           text-transform: uppercase;
           margin-bottom: 12px;
           text-shadow: 0 3px 16px rgba(0, 0, 0, 0.98);
@@ -1369,7 +1369,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           font-size: 50px;
           font-weight: 900;
           line-height: 1.14;
-          color: #e21b1b;
+          color: #f59e0b;
           text-transform: uppercase;
           margin-bottom: 14px;
           text-shadow: 0 3px 18px rgba(0, 0, 0, 0.95);
@@ -1378,7 +1378,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
           font-size: 27px;
           font-weight: 600;
           line-height: 1.36;
-          color: #ffffff;
+          color: #f3f4f6;
           max-width: 960px;
           text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
         }
@@ -1917,6 +1917,7 @@ if (args.includes('--loop')) {
 } else {
   process.exit(0);
 }
+
 
 
 
