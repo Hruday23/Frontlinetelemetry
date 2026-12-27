@@ -1246,6 +1246,58 @@ function buildTrendingHashtags(rawTags, niche = 'world') {
   return ['#frontlinetelemetry', ...new Set(cleaned)].slice(0, 28).join(' ');
 }
 
+const TOPIC_HISTORY_FILE = path.join(__dirname, 'posted_topics.json');
+const TOPIC_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days (2 weeks)
+const STOP_WORDS = new Set(['the','a','an','in','on','at','to','for','of','and','or','by','with','from','as','is','are','was','were','after','before','over','into','amid','near','off','says','say','new','news','report','reports','update','updates','breaking','live','latest','war','world']);
+
+function normalizeHeadlineWords(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !STOP_WORDS.has(w));
+}
+
+function loadPostedTopics() {
+  try {
+    if (fs.existsSync(TOPIC_HISTORY_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(TOPIC_HISTORY_FILE, 'utf8'));
+      const cutoff = Date.now() - TOPIC_TTL_MS;
+      return Array.isArray(raw) ? raw.filter((item) => !item.ts || item.ts >= cutoff) : [];
+    }
+  } catch {}
+  return [];
+}
+
+function savePostedTopic(headline) {
+  const list = loadPostedTopics();
+  list.unshift({ headline: String(headline || ''), words: normalizeHeadlineWords(headline), ts: Date.now() });
+  // Prune anything older than 14 days (keep up to 1,000 entries as a safety cap)
+  fs.writeFileSync(TOPIC_HISTORY_FILE, JSON.stringify(list.slice(0, 1000), null, 2), 'utf8');
+}
+
+function isDuplicateHeadline(candidateHeadline) {
+  const candWords = normalizeHeadlineWords(candidateHeadline);
+  if (candWords.length < 2) return false;
+  const candSet = new Set(candWords);
+  const history = loadPostedTopics();
+  for (const item of history) {
+    const prevWords = Array.isArray(item.words) ? item.words : normalizeHeadlineWords(item.headline);
+    if (prevWords.length < 2) continue;
+    let overlap = 0;
+    for (const w of prevWords) {
+      if (candSet.has(w)) overlap++;
+    }
+    const minLen = Math.min(candSet.size, prevWords.length);
+    // Block if 55%+ of meaningful keywords match OR 3+ core words match (e.g. "us warship cuba")
+    if (overlap >= 3 || (minLen > 0 && overlap / minLen >= 0.55)) {
+      console.log(`Skipping duplicate story ("${candidateHeadline}" matches recent "${item.headline}", overlap=${overlap})`);
+      return true;
+    }
+  }
+  return false;
+}
+
 async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImageBase64 }, outputPath) {
   const templatePath = findTemplateFile();
   const tplMime = templatePath.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
