@@ -1,4 +1,4 @@
-name: Auto Post World & War News to Instagram
+﻿name: Auto Post World & War News to Instagram
 
 on:
   schedule:
@@ -87,3 +87,14 @@ jobs:
             git pull --rebase origin main
             git push origin main
           fi
+
+      - name: Save 14-day posted topics history
+        if: always()
+        run: |
+          if [ -f posted_topics.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add posted_topics.json
+            git diff --staged --quiet || (git commit -m "Update 14-day posted topics history" && git pull --rebase && git push)
+          fi
+
