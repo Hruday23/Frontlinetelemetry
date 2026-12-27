@@ -1496,7 +1496,7 @@ async function renderNewsReel(
     ffmpegArgs.push(
       '-t', '14',
       '-c:v', 'libx264',
-      '-preset', 'fast',
+      '-preset', 'ultrafast',
       '-crf', '22',
       '-pix_fmt', 'yuv420p',
       '-movflags', '+faststart',
@@ -1930,6 +1930,7 @@ if (args.includes('--loop')) {
 } else {
   process.exit(0);
 }
+
 
 
 
