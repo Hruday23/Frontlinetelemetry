@@ -1257,7 +1257,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
     ? `data:image/png;base64,${fs.readFileSync(logoPath).toString('base64')}`
     : '';
 
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 2 });
   try {
     // 1) Extract ONLY the white footer text (y > 1190) from Template.png with a transparent background
     //    so it blends seamlessly into the pure black gradient (no dark-gray horizontal bar seam).
@@ -1451,7 +1451,7 @@ async function renderNewsCard(browser, { cardHeadline, cardSummary, articleImage
     );
 
     await page.waitForTimeout(400);
-    await page.screenshot({ path: outputPath, type: 'jpeg', quality: 92 });
+    await page.screenshot({ path: outputPath, type: 'jpeg', quality: 98 });
   } finally {
     await page.close();
   }
